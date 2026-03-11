@@ -66,8 +66,21 @@
     }
     .doc-title:focus{background:#f8f9fa;box-shadow:inset 0 0 0 1px var(--blueSoft)}
     .star{color:#9aa0a6;font-size:18px}
-    .menu-row{display:flex;gap:18px;font-size:13px;color:#3c4043}
+    .menu-row{display:flex;gap:18px;font-size:13px;color:#3c4043;position:relative}
     .menu-row span{cursor:default}
+    .menu-item{position:relative;cursor:pointer;padding:2px 0}
+    .menu-item:hover{color:#174ea6}
+    .file-menu{
+      position:absolute;top:24px;left:0;width:220px;background:#fff;border:1px solid var(--line);border-radius:12px;
+      box-shadow:0 10px 24px rgba(0,0,0,.16);padding:8px;display:none;z-index:120;
+    }
+    .file-menu.show{display:block}
+    .file-option{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;font-size:14px;color:#202124;cursor:pointer;
+    }
+    .file-option:hover{background:#f1f3f4}
+    .file-option small{color:#5f6368;font-size:12px}
+    .hint-badge{font-size:11px;color:#5f6368;background:#f8f9fa;border:1px solid #e0e3e7;padding:2px 6px;border-radius:999px}
 
     .topbar-right{
       margin-left:auto;display:flex;align-items:center;gap:10px;
@@ -245,7 +258,15 @@
           <span class="star">☆</span>
         </div>
         <div class="menu-row">
-          <span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Slide</span><span>Arrange</span><span>Tools</span><span>Extensions</span><span>Help</span>
+          <span class="menu-item" id="fileMenuBtn">File
+            <div class="file-menu" id="fileMenu">
+              <div class="file-option" id="fileNewOption"><span>New</span><small>Reset slide</small></div>
+              <div class="file-option" id="fileCopyOption"><span>Make a copy</span><span class="hint-badge">Explain only</span></div>
+              <div class="file-option" id="fileShareOption"><span>Share</span><small>Open share window</small></div>
+              <div class="file-option" id="fileRenameOption"><span>Rename</span><small>Edit title</small></div>
+              <div class="file-option" id="filePrintOption"><span>Print</span><span class="hint-badge">Explain only</span></div>
+            </div>
+          </span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Slide</span><span>Arrange</span><span>Tools</span><span>Extensions</span><span>Help</span>
         </div>
       </div>
 
@@ -378,6 +399,8 @@
     const subtitleBox = document.getElementById('subtitleBox');
     const shareNameInput = document.getElementById('shareNameInput');
     const accessToggle = document.getElementById('accessToggle');
+    const fileMenuBtn = document.getElementById('fileMenuBtn');
+    const fileMenu = document.getElementById('fileMenu');
 
     let shareRole = 'Viewer';
     let textCounter = 0;
@@ -399,7 +422,16 @@
       showToast._timer = setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
+    function openFileMenu(){
+      fileMenu.classList.add('show');
+    }
+
+    function closeFileMenu(){
+      fileMenu.classList.remove('show');
+    }
+
     function openShareModal(){
+      closeFileMenu();
       updateShareInfo();
       shareModal.classList.add('show');
       shareModal.setAttribute('aria-hidden','false');
@@ -482,6 +514,44 @@
     }
 
     document.getElementById('shareBtn').addEventListener('click', openShareModal);
+
+    fileMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileMenu.classList.toggle('show');
+    });
+
+    document.getElementById('fileNewOption').addEventListener('click', () => {
+      resetSlide();
+      closeFileMenu();
+    });
+
+    document.getElementById('fileCopyOption').addEventListener('click', () => {
+      showToast('Make a copy creates another version of the slide. This simulator explains the feature only.');
+      closeFileMenu();
+    });
+
+    document.getElementById('fileShareOption').addEventListener('click', () => {
+      closeFileMenu();
+      openShareModal();
+    });
+
+    document.getElementById('fileRenameOption').addEventListener('click', () => {
+      closeFileMenu();
+      docTitle.focus();
+      docTitle.select();
+      showToast('Type a new presentation name.');
+    });
+
+    document.getElementById('filePrintOption').addEventListener('click', () => {
+      showToast('Print sends slides to paper or PDF. This simulator explains the feature only.');
+      closeFileMenu();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!fileMenu.contains(e.target) && e.target !== fileMenuBtn) {
+        closeFileMenu();
+      }
+    });
     document.getElementById('practiceShareBtn').addEventListener('click', openShareModal);
     document.getElementById('closeShare').addEventListener('click', closeShareModal);
     document.getElementById('doneShareBtn').addEventListener('click', closeShareModal);
